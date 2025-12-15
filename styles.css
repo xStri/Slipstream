@@ -1,0 +1,385 @@
+
+
+@font-face {
+    font-family: BigBubble;
+    src: url("./assets/fonts/big_bubble.otf");
+}
+
+@font-face {
+    font-family: BubbleBobble;
+    src: url("./assets/fonts/bubble_bobble.otf");
+}
+
+@font-face {
+    font-family: ChewyBubble;
+    src: url("./assets/fonts/chewy_bubble.otf");
+}
+
+@font-face {
+    font-family: DreamKudos; /* maybe don't use this */
+    src: url("./assets/fonts/dream_kudos.ttf");
+}
+
+
+html, body {
+    background-color: hsl(214, 24%, 32%);
+    margin: 0;
+    height: 100%;
+}
+
+
+/* Game Styling */
+
+#game-canvas, #game-ui, #vignette {
+    display: block;
+
+    position: absolute;
+    left: 0; 
+    right: 0; 
+    margin-inline: auto; 
+    width: fit-content;
+
+    height: 75vmin;
+
+    margin-left: auto;
+    margin-right: auto;
+
+    aspect-ratio: 4/3;
+    
+    /* background-color: rgba(0, 0, 0, 0); */
+
+    z-index: 0;
+
+    border-radius: 12px;
+
+    > div { /* all direct child divs be resized to fit */
+        position: absolute;
+        width: 100%;
+        height: 100%;
+    }
+}
+
+#game-canvas {
+    background: url(assets/images/deep_water_bg.png) no-repeat center center;
+    background-size: cover;
+}
+
+
+#game-ui {
+    z-index: 2;
+}
+
+
+#game-title {
+    visibility: hidden;
+    
+    display: flex;
+    justify-content: flex-end;
+    flex-direction: column;
+
+    position: absolute;
+    height: 95%;
+}
+
+
+#hud {
+    display: grid;
+    grid-template-columns: auto auto;
+
+    #score, #health {
+        justify-self: left;
+        margin: 2px;
+
+        color: #ffffff;
+        /* font-family: DreamKudos; */
+        font-size: 1.1em;
+    }
+
+    #health { 
+        justify-self: right;
+        margin: 2px 16px 2px 16px;
+
+        color: #51bd51;
+        font-family: BubbleBobble;
+        font-size: 5em;
+        text-shadow: -3px 2px 0px #5934ffb0;
+    }
+}
+
+
+#vignette {
+    z-index: 1;
+}
+
+
+button {
+    display: block;
+    margin: 8px auto 8px auto;
+
+    padding: 4px;
+
+    border: solid 5px;
+    border-radius: 14px;
+    border-color: #aaaaee;
+
+    background-color: rgba(128, 128, 255, 1);
+
+    color: #ffffff;
+    font-size: 1.5em;
+    font-family: BubbleBobble;
+    /* text-shadow: 3px 3px 0px rgba(0,0,0,0.5); */
+    text-shadow: 0px 0px 3px black;
+    
+    /* transition: 215ms; */
+}
+
+button:hover {
+    background-color: rgba(180, 180, 255, 0.8);
+    box-shadow: 0 0 16px 8px rgba(255, 255, 255, 0.8);
+    transform: scale(1.025);
+    transition: 215ms;
+}
+
+button:active {
+    box-shadow: 0 0 0px 0px;
+    transform: scale(0.96);
+    transition: 135ms;
+}
+
+
+#game-over, #pause-menu {
+    visibility: hidden;
+    
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+
+    height: 95%;
+}
+
+.bigtext {
+    color: #ffffff;
+    text-shadow: 2px 2px 4px #242424;
+    font-size: 2.4em;
+
+    display: block;
+    margin: 8px auto 8px auto;
+
+    padding: 4px;
+    font-size: 2.5em;
+    font-family: BigBubble;
+}
+
+
+/* Site Styling */
+
+h1, h2, h3 {
+    font-family: BubbleBobble;
+    color: white;
+    text-shadow: 2px 2px 0px #242424;
+    text-align: center;
+
+    font-size: 4em;
+}
+
+h1 {
+    color: #c5f2fa;
+}
+
+h2 {
+    margin-top: 100vmin;
+    margin-bottom: 0px;
+    font-size: 5em;
+}
+
+h3 {
+    text-align: left;
+
+    font-size: 5em;
+    font-style: italic;
+    text-decoration-line: underline;
+}
+
+
+#info {
+    margin: 8px auto 8px auto;
+    width: 60vmax;
+}
+
+.subtitle {
+    vertical-align: top;
+    
+    font-family: ChewyBubble;
+    text-decoration: underline;
+    color: #c2fcdc;
+    text-shadow: 2px 2px 0px #242424;
+    font-size: 4em;
+
+    display: inline;
+    margin: 8px auto 8px auto;
+    text-align: center;
+
+    padding: 4px;
+    font-size: 3em; 
+}
+
+
+#info img {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    width: 20vmax;
+}
+
+
+ul {
+    padding: 8px 8px 128px 8px;
+}
+
+li {
+    padding: 40px 20px 40px 20px;
+
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+
+    img {
+        grid-row: span 2;
+        width: 20vmax;
+        
+        border-radius: 9px;
+        
+        display: inline;
+    }
+}
+
+p {
+    vertical-align: center;
+    text-align: center;
+
+    font-family: BubbleBobble;
+    color: #e2e5ee;
+    text-shadow: 2px 2px 0px #242424;
+    font-size: 160%;
+
+    margin: 8px auto 8px auto;
+    padding: 4px;
+}
+
+
+/* Leaderboard Styling */
+
+#leaderboard {
+    visibility: hidden;
+    
+    /* display: flex;
+    justify-content: center;
+    flex-direction: column; */
+
+    display: grid;
+    grid-template-columns: 33% 33% 33%;
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    justify-content: center;
+    
+    position: absolute;
+    height: 95%;
+
+    button {
+        margin: 0px auto 0px auto;
+        display: inline-block;
+        
+    }
+}
+
+table {
+    display: block;
+    
+    grid-column-start: 1;
+    grid-column-end: 4;
+
+    margin: 1vmin auto 1vmin auto;
+    width: 80%;
+    height: 60vmin;
+    overflow-y: scroll;
+    
+    border: solid #afeefa;
+    border-radius: 8px;
+    background-color: rgba(12, 18, 215, 0.25);
+    
+    text-align: center;
+    color: white;
+    font-size: 1.2em;
+}
+
+th, td {
+   padding: 10px;
+   width: 1%;
+}
+
+tr:nth-child(even) {
+   background-color: rgba(255, 255, 255, 0.1);
+}
+
+label {
+    display: inline-block;
+    margin: 4px auto 4px auto;
+
+    font-family: BubbleBobble;
+    font-size: 1.5em;
+    color: white;
+    
+    width: fit-content;
+}
+
+select {
+    display: inline-block;
+    margin: 4px auto 4px auto;
+    
+    width: fit-content;
+}
+
+
+/* Name Prompt */
+
+#game-settings {
+    visibility: hidden;
+    
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    
+    position: absolute;
+    
+    width: 40%;
+    height: 40%;
+
+    ul li {
+        display: block;
+    }
+    
+    ul li * {
+        margin: 4px 4px 4px 4px;
+        width: fit-content;
+        height: 100%;
+        display: inline-block;
+    }
+
+    ul li p {
+        color: #d1daef;
+        font-size: 2em;
+        text-shadow: 2px 2px 0px #4444bb;
+    }
+
+    ul li button {
+        margin: 4px 20px;
+    }
+}
+
+#game-settings ul {
+    padding: 20px 20px 20px 20px;
+    
+    display: grid;
+    justify-content: center;
+}

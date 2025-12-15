@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Slipstream</title>
+        <link rel="stylesheet" href="./styles.css">
+    </head>
+    
+    <body>
+        <h1>Slipstream</h1>
+        
+        <div id="game-ui">
+            <div id="hud">
+                <p id="score">Score: 0</p>
+                <p id="health">5</p>
+            </div>
+
+            <div id="game-title">
+                <button id="btn-start">New Run</button>
+                <button id="btn-settings">Settings</button>
+                <button id="btn-leaderboard">Leaderboard</button>
+            </div>
+
+            <div id="pause-menu">
+                <p class="bigtext">Pause</p>
+                
+                <button id="pause-resume">Resume</button>
+                <button id="pause-quit">Give Up</button>
+            </div>
+
+            <div id="game-over">
+                <p class="bigtext">Run Ended!</p>
+
+                <p class="message"></p>
+                
+                <button id="gameover-confirm">Back to Title</button>
+            </div>
+
+            <div id="leaderboard">
+                <label for="rank-limit">Leaderboard</label>
+                <select id="rank-limit">
+                    <option value="1">Top 1</option>
+                    <option value="3">Top 3</option>
+                    <option value="5">Top 5</option>
+                    <option value="100">Top 100</option>
+                    <option value="500">Top 500</option>
+                    <option value="1000" selected>Top 1000</option>
+                    <option value="5000">Top 5000</option>
+                </select>
+
+                <button id="leaderboard-cancel">Back</button>
+
+                <table>
+                    <tr>
+                        <th>Player Name</th>
+                        <th>High Score</th>
+                        <th>Date Achieved</th>
+                    </tr>
+                    <!-- TODO: php should generate html HERE -->
+                </table>
+            </div>
+
+            <div id="game-settings">
+                <ul>
+                    <li>
+                        <p>Username: </p>
+                        <p id="name-display"></p>
+                        <button id="name-change">Change Username</button>
+                    </li>
+
+                    <li>
+                        <p>Mute Game Audio? </p>
+                        <input type="checkbox" id="mute-toggle">
+                    </li>
+                    
+                    <li>
+                        <p>Screen Shake Intensity: </p>
+                        <select id="screen-shake">
+                            <option value="off">Off</option>
+                            <option value="low">Low</option>
+                            <option value="mid">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </li>
+                </ul>
+
+                <button id="settings-cancel">Back</button>
+            </div>
+        </div>
+
+        <img id="vignette" src="./assets/images/vignette.png">
+
+
+        <div id="info">
+            <h2> How to play? </h2>
+
+            <ul>
+                <li style="display:inline;">
+                    <img style="vertical-align:center;" class="icon" src="./assets/images/icon_tadpole.png" alt="Tadpole">
+                    <p style="vertical-align:center;">
+                        You are the tadpole. Your objective is to evade dangerous fish and survive for as long as possible!<br><br>
+                        <span style="color: #aaeeff;">
+                            Use the left/right arrow keys to turn. Press space to swim in the direction you're facing!
+                        </span><br><br>
+                        <span style="color: #ffaaee;">
+                            Your health is the big green number at the top-right corner of the game screen! 
+                            <br>If it falls to zero, the game ends!
+                        </span><br><br>
+                        Your score will be saved to the leaderboard if it's a new high score associated with the username you're using.
+                    </p>
+                </li>
+            </ul>
+
+            
+            <h3 style="margin-top: 120px;"> Algae </h3>
+            
+            <ul>
+                <li>
+                    <img class="icon" src="./assets/images/icon_algae.png" alt="Green Algae.">
+                    <p class="subtitle">Green Algae</p>
+                    <p>
+                        After certain amounts of time, green algae will float by.
+                        Swim into it to eat it and regain health!
+                    </p>
+                </li>
+                <li>
+                    <img class="icon" src="./assets/images/icon_blue_algae.png" alt="Blue Algae.">
+                    <p class="subtitle">Blue Algae</p>
+                    <p>
+                        Blue algae drifts past at random intervals. Consuming algae of this type temporarily grants you the 
+                        ability to turn faster, as well as a speed boost! It only lasts for 12 seconds, though.
+                    </p>
+                </li>
+            </ul>
+
+            <h3> Enemies </h3>
+
+            <ul>
+                <li>
+                    <img class="icon" src="./assets/images/icon_arrowfish.png" alt="A small, colorful fish.">
+                    <p class="subtitle">Arrowfish</p>
+                    <p>
+                        Arrowfish are small, quick, and sometimes attack in swarms. They may swim erratically, 
+                        but are easy to avoid due to their small size. They deal low damage.
+                    </p>
+                </li>
+                <li>
+                    <img class="icon" src="./assets/images/icon_miniray.png" alt="A round fish resembling a manta ray.">
+                    <p class="subtitle">Mini Ray</p>
+                    <p>
+                        A manta-ray like creature, although slightly more rotund. Its wide size and slow swimming speed make it somewhat 
+                        hard to avoid, but it moves predictably and casts a big shadow before swimming into view. Deals double damage.
+                    </p>
+                </li>
+                <li>
+                    <img class="icon" src="./assets/images/icon_eel.png" alt="An eel.">
+                    <p class="subtitle">Eel</p>
+                    <p>
+                        Though they don't appear very often, an eel's body can momentarily obstruct your path, so swim cautiously when you see a long shadow. 
+                        Getting hit head-on by an eel's bite can be brutal, dealing triple damage. Bumping into the side of its body isn't as 
+                        punishing, however.
+                    </p>
+                </li>
+            </ul>
+        </div>
+    </body>
+    
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.181.1/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.181.1/examples/jsm/"
+            }
+        }
+    </script>
+    <script src="index.js?v=<?php echo time(); ?>" type="module"></script>  <!-- ?v helps avoid caching issues by updating index.js's version every reload -->
+</html>

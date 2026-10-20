@@ -314,8 +314,9 @@ export const game = {
                 enemy = new Eel(speedMult);
                 break;
         }
-
-        let spawnWait = Math.floor(Math.random() * 1250) + 1000 - (240*this.difficultyMultiplier-900);
+        
+        let difficultyInterval = (65*(this.difficultyMultiplier-1.0)) 
+        let spawnWait = 1000 + Math.floor(Math.random() * 2000) - difficultyInterval;
 
         await classes.delay(Math.max( spawnWait, randInt(300, 700) ) * 0.001);
         
@@ -323,17 +324,23 @@ export const game = {
     },
 
     spawn2: async function(rseed) {  // alternate spawning thread
-        let milestones = [0, 500, 820, 1210, 1500, 2060, 3000, 4000, 5000, 6200, 7500, 9000, 10800, 13400, 15000, 20000, 25000];
+        let milestones = [0, 500, 1820, 2500, 3400, 4200, 4900, 5500, 6000, 6400, 6750, 7000, 7500];
         let milestoneIdx = 0;
         while (this.player && rseed == this.runSeed) {
             if (this.score > milestones[milestoneIdx]) {
                 milestoneIdx++;
-                new Algae();
+
+                new Algae();  // consistently spawn green algae at each milestone
+
+                if (milestoneIdx == milestones.length-1) {  // generate new milestones
+                    milestones.push(milestones[milestoneIdx]+(360-Math.floor(this.difficultyMultiplier*2)));
+                }
+
             }
             await classes.delay(0.05);
 
             if (randInt(1, 1280) == 100) {
-                new Algae(true);
+                new Algae(true);  // spawn blue algae at random
             }
         }
     },
@@ -471,7 +478,7 @@ export const game = {
         if (this.player) {
             this.score += 0.5*(delta/baseFrameTime);
 
-            this.difficultyMultiplier += delta*0.06;
+            this.difficultyMultiplier += delta*0.08;
             //console.log(this.difficultyMultiplier);
             
             // cool 3d effect

@@ -134,21 +134,27 @@ class GameObject {
         this.model = newModel;
     }
 
-    unloadModel() {  // Properly disposes of the current 3D model associated with this GameObject to prevent memory leaks
-        if (!this.model) return;
+    unloadModel(obj=this.model) {  // Properly disposes of the current 3D model associated with this GameObject to prevent memory leaks
+        if (!obj) return;
         
         // remove from scene
-        game.scene.remove(this.model);
+        game.scene.remove(obj);
 
         // dispose geometry
-        if (this.model.geometry) this.model.geometry.dispose();
+        if (obj.geometry) obj.geometry.dispose();
         
         // dispose textures
-        let mtrl = this.model.material;
+        let mtrl = obj.material;
         let mapList = [
             "map", "lightMap", "specularMap", "metalnessMap", "roughnessMap", "normalMap", "bumpMap", "emissiveMap",
             "envMap", "alphaMap", "aoMap", "displacementMap", "gradientMap"
         ];
+
+        if (!obj.material) {  // search recursively if material not found
+            for (var idx in obj.children)
+                this.unloadModel(obj.children[idx]);
+            return;
+        }
 
         for (const mapName in mapList) {
             if (!mtrl[mapName]) continue;
@@ -160,7 +166,7 @@ class GameObject {
         // dispose material
         mtrl.dispose();
 
-        // console.log("Unloaded model " + this.model.name);
+        // console.log("Unloaded model " + obj.name);
     }
 
     within(centerPos = new Vector2(), rectSize = new Vector2()) {
@@ -183,32 +189,47 @@ class GameObject {
     // visual effects
 
     flashMaterial = new THREE.MeshBasicMaterial({color: 0xffffff})
+    defaultMaterials = {}
 
-    flash(color) {
+    saveDefaultMaterial(slot) {
+        if (!this.defaultMaterials[slot == undefined ? "main" : slot]) {
+            this.defaultMaterials[slot == undefined ? "main" : slot] = (
+                slot == undefined ? 
+                this.model.material : this.model.children[slot].material
+            )
+        }
+    }
+
+    flash(color, slot) {
         if (!this.model) return;
-        if (this.defaultMaterial == undefined) this.defaultMaterial = this.model.material;
+        this.saveDefaultMaterial(slot);
+
         if (color) this.flashMaterial.color = color;
 
-        this.model.material = this.flashMaterial
+        if (slot == undefined) this.model.material = this.flashMaterial
+        else this.model.children[slot].material = this.flashMaterial
     }
 
-    unflash() {
+    unflash(slot) {
         if (!this.model) return;
 
-        this.model.material = this.defaultMaterial || this.model.material
+        if (slot == undefined) this.model.material = this.defaultMaterials["main"] || this.model.material
+        else this.model.children[slot].material = this.defaultMaterials[slot] || this.model.children[slot].material
     }
 
-    async flicker(duration) {
-        if (this.defaultMaterial == undefined) this.defaultMaterial = this.model.material;
+    async flicker(duration, slot) {
+        this.saveDefaultMaterial(slot);
 
         if (duration) delay(duration, false, () => this.unflicker())
+
+        const mtrl = slot == undefined ? this.model.material : this.model.children[slot].material; 
 
         this.flickering = true
         while (this.flickering) {
             await delay(0.04)
-            this.model.material.visible = false
+            mtrl.visible = false
             await delay(0.02)
-            this.model.material.visible = true
+            mtrl.visible = true
         }
     }
 
@@ -246,7 +267,16 @@ export class Tadpole extends GameObject {
         this.setModel(newModel)
         
         game.scene.add(newModel)
-        this.shapeKeys = this.model.morphTargetInfluences
+        console.log(this)
+
+        if (this.model.morphTargetInfluences)
+            this.shapeKeys = this.model.morphTargetInfluences;
+        else {
+            this.shapeKeys = this.model.children[0].morphTargetInfluences;
+            for (var idx in this.model.children) {  // sync shape key influences for all sub-meshes of model
+                this.model.children[idx].morphTargetInfluences = this.model.children[0].morphTargetInfluences;
+            }
+        }
     }
     
 
@@ -364,6 +394,21 @@ export class Player extends Tadpole {  // implements input handling
         super.tick(dt);
     }
 
+    flash(color) {
+        super.flash(color, 0);
+        super.flash(color, 1);
+    }
+
+    unflash() {
+        super.unflash(0);
+        super.unflash(1);
+    }
+
+    flicker(duration) {
+        super.flicker(duration, 0);
+        super.flicker(duration, 1);
+    }
+
     // health system
 
     hp = 5;
@@ -477,18 +522,18 @@ export class Player extends Tadpole {  // implements input handling
         this.swimSpeed *= 1.25;
         this.turnSpeed *= 1.3;
 
-        if (this.defaultMaterial) {
-            this.defaultMaterial.color.r += 0.05;
-            this.defaultMaterial.color.g += 0.18;
-            this.defaultMaterial.color.b += 0.4;
+        if (this.defaultMaterials) {
+            this.defaultMaterials[0].color.r += 0.05;
+            this.defaultMaterials[0].color.g += 0.18;
+            this.defaultMaterials[0].color.b += 0.4;
         }
 
         await delay(duration);
 
-        if (this.defaultMaterial) {
-            this.defaultMaterial.color.r -= 0.05;
-            this.defaultMaterial.color.g -= 0.18;
-            this.defaultMaterial.color.b -= 0.4;
+        if (this.defaultMaterials) {
+            this.defaultMaterials[0].color.r -= 0.05;
+            this.defaultMaterials[0].color.g -= 0.18;
+            this.defaultMaterials[0].color.b -= 0.4;
         }
 
         this.swimSpeed /= 1.25;

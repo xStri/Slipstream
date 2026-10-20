@@ -1,7 +1,7 @@
 <?php
     $server = "localhost";
     $username = "root";
-    $password = "fuZ:/3f3a+IT";  // "eccbc87e4b";
+    $password = "";  // "fuZ:/3f3a+IT";
 
     $conn = mysqli_connect($server, $username, $password);
     if (!$conn) die("Couldn't connect to database: " . mysqli_error($conn));
